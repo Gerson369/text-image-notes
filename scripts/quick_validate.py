@@ -4,12 +4,13 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 'v1.3.3'
+VERSION = 'v1.7.0'
 
 
 def main():
     errors = []
-    required = ['SKILL.md', 'agents/openai.yaml', 'templates/magazine-card.html', 'scripts/check_card.mjs', 'scripts/compose_sheet.py', 'scripts/export_for_video.py', 'references/layout-skeleton.md', 'references/contact-sheet.md']
+    required = ['SKILL.md', 'agents/openai.yaml', 'templates/magazine-card.html', 'scripts/check_card.mjs', 'scripts/compose_sheet.py', 'scripts/export_for_video.py', 'references/layout-skeleton.md', 'references/contact-sheet.md', 'references/footer-branding.md', 'references/ai-line-illustrations.md', 'references/emphasis.md', 'references/ai-spot-html.md',
+                'references/embedded-video.md', 'scripts/render_video_card.py']
     for relative in required:
         if not (ROOT / relative).is_file():
             errors.append(f'Missing: {relative}')

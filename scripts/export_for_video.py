@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""图文卡片 → 动态视频 交接导出（v1.3.3）
+"""图文卡片 → 动态视频 交接导出（v1.3.5）
 
 把一组卡片的 HTML 源文件 + PNG + 用到的本地图片，收集到一个交接目录，并生成 cards.json。
 动态视频（xingchen-kinetic-film）读到 HTML 就会用「活卡片 card-live」：卡片里的标题、列表、数字逐个动起来；
@@ -20,7 +20,7 @@ import re
 import shutil
 import sys
 
-VERSION = "v1.3.3"
+VERSION = "v1.3.5"
 EXTERNAL = re.compile(r"""(?:src|href)\s*=\s*["']\s*(?:https?:)?//|url\(\s*["']?\s*(?:https?:)?//""", re.I)
 IMG_SRC = re.compile(r"""<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']""", re.I)
 IMG_EXT = (".png", ".jpg", ".jpeg")

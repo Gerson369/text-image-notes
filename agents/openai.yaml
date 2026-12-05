@@ -1,6 +1,6 @@
 interface:
-  display_name: "图文卡片 · v1.3.3"
-  short_description: "白底细线分格、细无衬线、居中标题，按内容组合模块，附带边框轻阴影总览。"
-  default_prompt: "Use $text-image-notes to create 3:4 white cards with centered light sans-serif titles, a rectangular tab attached to the entire page top-left corner, content-driven grid modules, checked PNG and HTML sources, no top metadata row, and a spaced contact sheet with fine borders and soft shadows."
+  display_name: "图文卡片 · v1.7.0"
+  short_description: "图文排版 · 实录视频。白底细线风，支持 3:4 图文、MP4 和配套封面。"
+  default_prompt: "用 $text-image-notes 制作 3:4 白底细线图文卡片，或把我的实录放在卡片中间，上排标题、下排说明，导出 MP4 和封面。"
 policy:
   allow_implicit_invocation: true

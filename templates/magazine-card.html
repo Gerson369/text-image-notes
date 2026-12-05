@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<!-- 图文卡片 v1.3.3。照片先写主体地图与object-position。data-block为视频出场单位，静态边线可用data-motion="none"。字体资产使用相对路径。 -->
+<!-- 图文卡片 v1.6.0。照片先写主体地图与object-position。data-block为视频出场单位，静态边线可用data-motion="none"。字体资产使用相对路径。 -->
 <style>
 @font-face{font-family:"Noto Sans SC";src:url('../assets/NotoSansSC-VF.ttf');font-weight:100 900}
 :root{--sans:"Noto Sans SC",sans-serif}
@@ -41,21 +41,43 @@ body{background:#fff}
 .modules[data-grid=steps]>.cell .body{margin:0;font-size:30px}
 .num{font-size:62px;line-height:1.25;font-weight:600;color:var(--accent-ink);background:var(--accent-bg);padding:0 8px}
 strong,b,.emphasis{font-weight:600}
+.emphasis{color:var(--accent-ink);background:var(--accent-bg);padding:0 4px}
 .caption{font-size:24px;line-height:1.5;color:var(--muted)}
 .photo{display:block;width:100%;height:100%;object-fit:cover}
 .foot{display:flex;justify-content:space-between;align-items:center;font-size:22px;line-height:1.5;color:var(--muted)}
+.foot-left{display:flex;align-items:center;gap:12px;min-width:0}
+.foot-avatar{width:40px;height:40px;flex-shrink:0;border-radius:50%;object-fit:cover}
+.foot-number{margin-left:auto;flex-shrink:0;white-space:nowrap}
+
+/* v1.6.0: optional emphasis modes and modest generated illustrations. */
+.card{--on-accent:#fff}
+.card[data-palette=darkred]{--accent:#8b2435;--accent-ink:#8b2435;--accent-bg:transparent;--on-accent:#fff}
+.card[data-palette=orange]{--accent-ink:#9c3c00;--on-accent:#202124}
+.card[data-palette=yellow]{--on-accent:#202124}
+.key{color:var(--accent-ink);font-weight:500}
+.cell.focus-cell{background:var(--accent);color:var(--on-accent)}
+.focus-cell h3,.focus-cell .body,.focus-cell .caption,.focus-cell .num,.focus-cell .key,.focus-cell strong,.focus-cell .emphasis{color:var(--on-accent)}
+.focus-cell .num,.focus-cell .emphasis{background:transparent}
+.card[data-palette=orange] .num{color:#202124}
+.card[data-palette=orange] .emphasis{color:#202124}
+.card[data-palette=orange] .focus-cell .num{color:var(--on-accent)}
+.spot{display:block;width:220px;height:190px;object-fit:contain;flex-shrink:0}
+.hero.spot-row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center;text-align:left;padding:32px}
+.spot-copy{min-width:0}
+.hero.spot-row .body{margin-top:18px}
+
 </style></head><body>
 <section class="card" data-style="grid-notes" data-palette="blue" data-recipe="M05">
 <span class="page-tab" data-motion="none">内容整理</span>
 <div class="pad">
-  <div class="title-zone" data-block><h1 class="h-page" data-role="title">把复杂内容<br>讲得更清楚</h1><p class="lead">先给重点，再让细节各有位置。</p></div>
+  <div class="title-zone" data-block><h1 class="h-page" data-role="title">文章太绕<br>怎么讲清楚？</h1><p class="lead">先说读者关心的，再解释怎么做。</p></div>
   <section class="panel">
-    <div class="hero" data-block><h2>一页，只讲一个重点</h2><p class="body">围绕同一个问题，<br>留下读者真正需要的解释。</p></div>
+    <div class="hero" data-block><h2>先把最想说的那句话写出来</h2><p class="body">一页只讲<span class="emphasis">一个重点</span>，<br>再用例子或步骤把它讲明白。</p></div>
     <div class="modules" data-grid="pair">
       <div class="cell" data-block><h3>先理解</h3><p class="body">把核心意思<br>用自己的话说清楚。</p></div>
       <div class="cell" data-block><h3>再应用</h3><p class="body">选一个真实场景，<br>试着解决具体问题。</p></div>
     </div>
   </section>
-  <footer class="foot"><span>图文卡片</span><span>01 / 06</span></footer>
+  <footer class="foot"><span class="foot-left">表达与整理</span><span class="foot-number">01 / 06</span></footer>
 </div></section>
 </body></html>

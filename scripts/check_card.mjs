@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 图文卡片 v1.3.3 版面检查：白底细线模块、字体与几何检查
+// 图文笔记 v1.6.0 版面检查：白底细线模块、字体与几何检查
 // 用法：node scripts/check_card.mjs card.html [--png out.png]
 import { pathToFileURL } from 'node:url';
 const modulePath = process.env.PLAYWRIGHT_MODULE;
@@ -116,11 +116,10 @@ const report = await page.evaluate(() => {
     const fonts = css.fontFamily.split(',').map(font => font.trim().replaceAll('"', ''));
     if (fonts.some(font => !['Noto Sans SC', 'sans-serif'].includes(font))) blocking.push(`font_not_sans:${item.text}`);
     const weight = Number(css.fontWeight);
-    if (weight > 400 && !item.el.closest('.num,strong,b,.emphasis')) blocking.push(`unexpected_bold:${item.text}`);
+    if (weight > 400 && !item.el.closest('.num,strong,b,.emphasis,.key,.focus-cell h3')) blocking.push(`unexpected_bold:${item.text}`);
     if (css.fontStyle !== 'normal') blocking.push('unexpected_italic');
     if (weight < 300) blocking.push(`font_too_thin:${item.text}`);
     if (item.el.closest('.lead') && item.size < 30) blocking.push('lead_too_small');
-    if (['yellow','orange'].includes(card.dataset.palette) && item.el.closest('.num') && css.color !== 'rgb(32, 33, 36)') blocking.push('bright_metric_needs_dark_text');
   }
   for (const title of titles) {
     const css = getComputedStyle(title);
@@ -202,7 +201,44 @@ const report = await page.evaluate(() => {
       if (!side || Math.abs(side.getBoundingClientRect().height-modules.clientHeight)>2) blocking.push('side_not_spanning_two_rows');
     }
   }
-  if (!['blue','yellow','orange'].includes(card.dataset.palette)) blocking.push('unsupported_palette');
+  if (!['blue','orange','darkred','yellow'].includes(card.dataset.palette)) blocking.push('unsupported_palette');
+  const emphasisCells = [...card.querySelectorAll('.focus-cell')];
+  if (emphasisCells.length > 1) blocking.push('too_many_focus_cells');
+  const rgb = value => value.match(/[\d.]+/g)?.map(Number);
+  const luminance = color => color.slice(0,3).map(channel => {
+    const value = channel/255;
+    return value<=0.04045 ? value/12.92 : ((value+0.055)/1.055)**2.4;
+  }).reduce((sum,value,index)=>sum+value*[0.2126,0.7152,0.0722][index],0);
+  const backgroundFor = element => {
+    for (let current=element;current;current=current.parentElement) {
+      const color = rgb(getComputedStyle(current).backgroundColor);
+      if (color && (color[3]===undefined || color[3]===1)) return color;
+    }
+    return [255,255,255];
+  };
+  for (const item of boxes) {
+    const foreground = rgb(getComputedStyle(item.el).color);
+    if (!foreground) continue;
+    const light = luminance(foreground), dark = luminance(backgroundFor(item.el));
+    const contrast = (Math.max(light,dark)+0.05)/(Math.min(light,dark)+0.05);
+    if (contrast<4.5) blocking.push(`text_contrast:${item.text}:${contrast.toFixed(2)}`);
+  }
+  for (const element of emphasisCells) {
+    if (!element.matches('.modules > .cell')) blocking.push('focus_cell_not_module');
+    const fill = rgb(getComputedStyle(element).backgroundColor)?.slice(0,3).join(',');
+    const expected = {blue:'0,47,167',orange:'255,122,0',darkred:'139,36,53',yellow:'255,214,0'}[card.dataset.palette];
+    if (fill!==expected) blocking.push('focus_cell_palette_mismatch');
+  }
+  for (const img of card.querySelectorAll('img')) {
+    if (!img.complete || !img.naturalWidth || !img.naturalHeight) blocking.push(`image_not_loaded:${img.getAttribute('src')}`);
+    const area = rel(img.getBoundingClientRect());
+    if (area.l < SAFE || area.t < SAFE || area.r > W-SAFE || area.b > H-SAFE) blocking.push('image_out_of_safe_area');
+    if (img.matches('.spot')) {
+      if (getComputedStyle(img).objectFit !== 'contain') blocking.push('spot_requires_contain');
+      if (area.w*area.h > W*H*0.08) blocking.push('spot_too_large');
+      for (const item of boxes) if (ov(area,item.box)>40) blocking.push(`spot_over_text:${item.text}`);
+    }
+  }
   const pageTabBox = tab ? rel(tab.getBoundingClientRect()) : null;
   return { style, page_tab: pageTabBox ? {left:pageTabBox.l,top:pageTabBox.t,parent:tab.parentElement.className} : null, blocking: [...new Set(blocking)], warnings: [...new Set(warnings)], text_elements: boxes.length, title_area: +(titleArea / (W * H)).toFixed(3) };
 });
@@ -211,7 +247,7 @@ if (png) {
   report.png = png;
 }
 await browser.close();
-report.version = '1.3.3';
+report.version = '1.6.0';
 report.fonts = fontsOk;
 for (const [k, v] of Object.entries(fontsOk)) if (!v) report.blocking.push(`font_not_loaded:${k}`);
 report.status = report.blocking.length ? 'BLOCKED' : 'PASS_AUTOMATED';
